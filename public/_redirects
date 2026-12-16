@@ -1,0 +1,4 @@
+# Real multi-page site: no SPA catch-all redirect (keeps proper 404s for SEO).
+/about /about-dr-govind-gourh/ 301
+/services /ent-treatments/ 301
+/appointment /book-appointment/ 301

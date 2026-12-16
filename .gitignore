@@ -1,0 +1,10 @@
+node_modules/
+dist/
+preview/
+.netlify/
+_old-react/
+deploy/
+qr/
+Claude outputs/
+*.zip
+*.code-workspace
