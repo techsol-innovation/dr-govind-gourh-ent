@@ -38,7 +38,17 @@ export const HOSPITAL = {
   mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3679.356232537233!2d75.89945237591642!3d22.752119926391456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39630325d7efc461%3A0xe54e1957c742f9b8!2sKokilaben%20Dhirubhai%20Ambani%20Hospital%2C%20Indore!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=Kokilaben+Dhirubhai+Ambani+Hospital+Indore',
   reviews: 'https://www.google.com/search?q=Dr+Govind+Gourh+ENT+Kokilaben+Hospital+Indore+reviews',
+  areaServed: ['Indore', 'Vijay Nagar', 'Nipania', 'Bicholi Mardana', 'Palasia', 'Bhawarkua', 'Rajendra Nagar', 'Rau', 'Ujjain', 'Dewas', 'Bhopal', 'Ratlam', 'Mhow', 'Pithampur', 'Dhar', 'Khargone', 'Khandwa', 'Neemuch', 'Mandsaur', 'Sagar', 'Jabalpur', 'Madhya Pradesh', 'Central India'],
 };
+
+export const REGIONAL_HUBS = [
+  { city: 'Ujjain & Nagda', dist: '~55 km · 1 hr', focus: 'Ear drum repair (tympanoplasty), sinusitis FESS, tonsil & adenoid surgery, paediatric ENT and same-day audiology.' },
+  { city: 'Dewas & Sonkatch', dist: '~38 km · 45 min', focus: 'Direct Eastern Ring Road access to Kokilaben Hospital for vertigo, blocked nose, allergies and thyroid evaluation.' },
+  { city: 'Bhopal, Sehore & Vidisha', dist: 'Statewide referral', focus: 'Second opinions and planned micro-ear, endoscopic sinus, voice and thyroid surgery with minimal hospital stay.' },
+  { city: 'Ratlam, Mandsaur & Neemuch', dist: 'Malwa belt', focus: 'Comprehensive head & neck lump evaluation, biopsy/FNAC, thyroidectomy and chronic ear infection surgery.' },
+  { city: 'Khargone, Khandwa, Dhar & Barwani', dist: 'Nimar belt', focus: 'Paediatric mouth breathing, snoring, hearing loss workup, mastoidectomy and allergic rhinitis management.' },
+  { city: 'Mhow, Pithampur & Sanwer', dist: 'Indore metro belt', focus: 'Mon–Sat OPD consultations, occupational noise hearing checks, voice disorder care and urgent ENT procedures.' },
+];
 
 export const CONTACT = {
   deskPhone: '+919713773204',
@@ -125,10 +135,12 @@ export const FAQS = [
 ];
 
 export const HINDI_FAQS = [
-  { q: 'इंदौर में कान, नाक, गला (ENT) के डॉक्टर कहाँ दिखाएँ?',
-    a: 'डॉ. गोविंद गौर (Dr. Govind Gourh), MS ENT, DNB, कोकिलाबेन धीरूभाई अंबानी हॉस्पिटल, विजय नगर / निपानिया, इंदौर में सोमवार से शनिवार ओपीडी में मरीज़ देखते हैं।' },
+  { q: 'इंदौर में कान, नाक, गला (ENT) के सबसे अच्छे डॉक्टर कहाँ दिखाएँ?',
+    a: 'डॉ. गोविंद गौर (Dr. Govind Gourh), MBBS, MS ENT (MGM इंदौर), DNB, पूर्व सीनियर रेज़िडेंट AIIMS रायपुर — कोकिलाबेन धीरूभाई अंबानी हॉस्पिटल, विजय नगर / निपानिया, इंदौर में सोमवार से शनिवार ओपीडी में मरीज़ देखते हैं। यहाँ एंडोस्कोपी, माइक्रोस्कोपी और सुनने की जाँच एक ही दिन हो जाती है।' },
   { q: 'क्या हर कान या साइनस की बीमारी में ऑपरेशन ज़रूरी है?',
-    a: 'नहीं। ज़्यादातर मरीज़ दवाइयों और सही देखभाल से ठीक हो जाते हैं। ऑपरेशन तभी सलाह दिया जाता है जब दवाइयों से आराम न मिले या कोई ढाँचागत समस्या हो।' },
-  { q: 'अपॉइंटमेंट कैसे बुक करें?',
-    a: 'अपॉइंटमेंट के लिए +91 97137 73204 पर कॉल या WhatsApp करें।' },
+    a: 'नहीं। ज़्यादातर मरीज़ सही दवाइयों, नेज़ल स्प्रे और देखभाल से ठीक हो जाते हैं। ऑपरेशन (जैसे टिम्पेनोप्लास्टी या FESS) की सलाह तभी दी जाती है जब दवाइयों से आराम न मिले या पर्दे में पुराना छेद/पॉलिप जैसी समस्या हो।' },
+  { q: 'कान के पर्दे का ऑपरेशन (Tympanoplasty) और साइनस सर्जरी (FESS) में कितना समय लगता है?',
+    a: 'आधुनिक माइक्रोस्कोपिक टिम्पेनोप्लास्टी और एंडोस्कोपिक साइनस सर्जरी (FESS) में आमतौर पर 1 रात या डे-केयर भर्ती की ज़रूरत होती है, और ज़्यादातर मरीज़ 7 से 10 दिनों में सामान्य काम पर लौट आते हैं। चेहरे पर कोई बाहरी कट नहीं लगता।' },
+  { q: 'अपॉइंटमेंट, फीस और इमरजेंसी की जानकारी क्या है?',
+    a: 'ओपीडी कंसल्टेशन फीस ₹1,000 है। अपॉइंटमेंट के लिए +91 97137 73204 पर कॉल या WhatsApp करें। इमरजेंसी (साँस में तकलीफ़, भारी नकसीर, अचानक कम सुनाई देना) के लिए कोकिलाबेन हॉस्पिटल का 24×7 इमरजेंसी विभाग उपलब्ध है।' },
 ];

@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL, QR_PATH, DOCTOR, HOSPITAL, CONTACT, HOURS, SOCIAL, QUALIFICATIONS, CAREER, AWARDS, FAQS, HINDI_FAQS } from '../content/site.mjs';
+import { SITE_URL, QR_PATH, DOCTOR, HOSPITAL, CONTACT, HOURS, SOCIAL, QUALIFICATIONS, CAREER, AWARDS, FAQS, HINDI_FAQS, REGIONAL_HUBS } from '../content/site.mjs';
 import { CATEGORIES, TREATMENTS } from '../content/treatments.mjs';
 import { icon } from '../theme/icons.mjs';
 import { META } from '../content/seo-meta.mjs';
@@ -192,7 +192,7 @@ function footer(ctx) {
   return `
 <footer class="ftr"><div class="wrap">
   <div class="ftr-grid">
-    <div class="ftr-about"><div class="ftr-brand">${brandLogo(ctx, 'brand-mark ftr-logo')}<div><p class="ftr-name">${esc(DOCTOR.name)}</p><p class="ftr-sub">${esc(DOCTOR.degrees)} · ${esc(DOCTOR.title)}</p></div></div><p>ENT, Head &amp; Neck Surgeon at ${esc(HOSPITAL.name)}, Indore. Also searched as ${esc(DOCTOR.alias)} (${DOCTOR.hindiName}).</p><p class="ftr-reg">${icon('shield')}${esc(DOCTOR.regCouncil)} Reg. No. ${DOCTOR.regNumber}</p>${socialLinks() ? `<div class="social">${socialLinks()}</div>` : ''}</div>
+    <div class="ftr-about"><div class="ftr-brand">${brandLogo(ctx, 'brand-mark ftr-logo')}<div><p class="ftr-name">${esc(DOCTOR.name)}</p><p class="ftr-sub">${esc(DOCTOR.degrees)} · ${esc(DOCTOR.title)}</p></div></div><p>ENT, Head &amp; Neck Surgeon at ${esc(HOSPITAL.name)}, Indore. Also searched as ${esc(DOCTOR.alias)} (${DOCTOR.hindiName}).</p><p class="ftr-reg">${icon('shield')}${esc(DOCTOR.regCouncil)} Reg. No. ${DOCTOR.regNumber}</p><p class="ftr-links"><a href="${ctx.href('/ent-specialist-madhya-pradesh/')}">MP &amp; Central India OPD</a> · <a href="${ctx.href('/hindi-ent-guide-indore/')}" lang="hi">हिंदी जानकारी</a></p>${socialLinks() ? `<div class="social">${socialLinks()}</div>` : ''}</div>
     <div><p class="ftr-h">Ear &amp; Nose</p>${[...byCat('ear'), ...byCat('nose')].map((t) => `<a href="${ctx.href(`/${t.slug}/`)}">${esc(t.name)}</a>`).join('')}</div>
     <div><p class="ftr-h">Throat, Neck &amp; Kids</p>${[...byCat('throat'), ...byCat('headneck'), ...byCat('kids')].map((t) => `<a href="${ctx.href(`/${t.slug}/`)}">${esc(t.name)}</a>`).join('')}</div>
     <div><p class="ftr-h">Visit</p><p class="ftr-addr">${icon('pin')}<span>${esc(HOSPITAL.department)}<br>${esc(HOSPITAL.name)}<br>${esc(HOSPITAL.street)}, ${esc(HOSPITAL.area)}<br>Indore, ${esc(HOSPITAL.state)} ${HOSPITAL.pincode}</span></p><p class="ftr-addr">${icon('phone')}<span><a href="tel:${CONTACT.deskPhone}">${CONTACT.deskDisplay}</a> (Desk)<br><a href="tel:${CONTACT.directPhone}">${CONTACT.directDisplay}</a> (Clinic / WhatsApp)</span></p><p class="ftr-addr">${icon('mail')}<a href="mailto:${CONTACT.email}">${CONTACT.email}</a></p></div>
@@ -222,18 +222,21 @@ const baseSchema = () => [
     address: { '@type': 'PostalAddress', streetAddress: `${HOSPITAL.street}, ${HOSPITAL.area}`, addressLocality: 'Indore', addressRegion: 'Madhya Pradesh', postalCode: HOSPITAL.pincode, addressCountry: 'IN' },
     geo: { '@type': 'GeoCoordinates', latitude: HOSPITAL.geo.lat, longitude: HOSPITAL.geo.lng },
     openingHoursSpecification: HOURS.schema.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
-    areaServed: ['Indore', 'Vijay Nagar', 'Nipania', 'Madhya Pradesh', 'Dewas', 'Ujjain', 'Mhow', 'Pithampur'].map((n) => ({ '@type': 'Place', name: n })),
-    hospitalAffiliation: { '@type': 'Hospital', name: HOSPITAL.name, address: { '@type': 'PostalAddress', addressLocality: 'Indore', addressRegion: 'MP', addressCountry: 'IN' } },
+    areaServed: HOSPITAL.areaServed.map((n) => ({ '@type': n === 'Madhya Pradesh' ? 'State' : 'City', name: n })),
+    hospitalAffiliation: { '@type': 'Hospital', name: HOSPITAL.name, address: { '@type': 'PostalAddress', streetAddress: `${HOSPITAL.street}, ${HOSPITAL.area}`, addressLocality: 'Indore', addressRegion: 'MP', postalCode: HOSPITAL.pincode, addressCountry: 'IN' } },
     alumniOf: QUALIFICATIONS.map((q) => ({ '@type': 'CollegeOrUniversity', name: q.place })),
     hasCredential: QUALIFICATIONS.map((q) => ({ '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: q.degree })),
     identifier: { '@type': 'PropertyValue', propertyID: 'MPMC Registration', value: DOCTOR.regNumber },
     memberOf: { '@type': 'Organization', name: 'Association of Otolaryngologists of India' },
+    knowsAbout: ['Microscopic Ear Surgery', 'Tympanoplasty', 'Mastoidectomy', 'Cholesteatoma', 'FESS Sinus Surgery', 'Septoplasty', 'Allergic Rhinitis', 'Thyroidectomy', 'Head and Neck Oncology', 'Paediatric ENT', 'Vertigo & BPPV', 'Microlaryngeal Voice Surgery', 'Obstructive Sleep Apnea'],
     knowsLanguage: ['en', 'hi'],
+    contactPoint: { '@type': 'ContactPoint', telephone: CONTACT.deskPhone, contactType: 'appointments', areaServed: 'IN-MP', availableLanguage: ['English', 'Hindi'] },
     ...(sameAs.length ? { sameAs } : {}),
   },
 ];
 const breadcrumbSchema = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...items].map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE_URL}${p}` })) });
 const faqSchema = (items) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const speakableSchema = (url, cssSelector = ['.hero-lead', '.aeo-box', '.takeaways', '.lead-p']) => ({ '@context': 'https://schema.org', '@type': 'WebPage', url, speakable: { '@type': 'SpeakableSpecification', cssSelector } });
 
 // ── PAGES ───────────────────────────────────────────────────
 const pages = [];
@@ -267,7 +270,7 @@ add({
   path: '/', route: 'home',
   title: '', desc: '',
   keywords: ['ENT specialist in Indore', 'ENT doctor Indore', 'ENT surgeon Indore', 'Dr Govind Gourh', 'Dr Govind Gaur', 'ENT doctor Vijay Nagar Indore', 'ENT doctor Kokilaben Hospital Indore', 'best ENT doctor in Indore', 'ear nose throat specialist Indore', 'कान नाक गला डॉक्टर इंदौर'],
-  schema: [faqSchema([...FAQS.slice(0, 6), ...HINDI_FAQS])],
+  schema: [faqSchema([...FAQS.slice(0, 6), ...HINDI_FAQS]), speakableSchema(`${SITE_URL}/`, ['.hero-copy h1', '.hero-lead', '.intro p'])],
   body: (ctx) => `
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-copy">
@@ -418,7 +421,7 @@ for (const t of TREATMENTS) {
     title: t.metaTitle, desc: t.metaDesc, keywords: [...t.keywords, DOCTOR.name, DOCTOR.alias],
     crumbs: [['Treatments', '/ent-treatments/'], [t.name, null]],
     schema: [
-      { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: t.h1, url: `${SITE_URL}/${t.slug}/`, about: { '@type': 'MedicalProcedure', name: t.name, description: t.short, procedureType: 'https://schema.org/SurgicalProcedure' }, reviewedBy: { '@id': physicianId }, lastReviewed: new Date().toISOString().slice(0, 10), audience: { '@type': 'Patient' }, specialty: 'Otolaryngologic' },
+      { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: t.h1, url: `${SITE_URL}/${t.slug}/`, mainEntity: { '@type': 'MedicalCondition', name: t.name, associatedAnatomy: { '@type': 'AnatomicalStructure', name: cat.label } }, about: { '@type': 'MedicalProcedure', name: t.name, description: t.short, procedureType: 'https://schema.org/SurgicalProcedure' }, author: { '@id': physicianId }, reviewedBy: { '@id': physicianId }, lastReviewed: new Date().toISOString().slice(0, 10), audience: { '@type': 'Patient' }, specialty: 'Otolaryngologic', speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.aeo-box', '.lead-p'] } },
       faqSchema(tFaqs),
     ],
     body: (ctx) => `
@@ -430,6 +433,7 @@ ${pageHero(ctx, {
   <aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p>${sections.map(([id, l]) => `<a href="#${id}" data-jump="${id}">${l}</a>`).join('')}
     <div class="toc-card"><p><strong>Consult ${esc(DOCTOR.name)}</strong></p><p>${esc(HOSPITAL.short)}, Vijay Nagar · ${HOURS.fee}</p>${btn(ctx, '/book-appointment/', 'Book appointment', 'btn-gold btn-sm', 'calendar')}<a class="toc-phone" href="tel:${CONTACT.deskPhone}">${icon('phone')}${CONTACT.deskDisplay}</a></div></aside>
   <article class="prose tprose">
+    <div class="aeo-box"><strong>Quick Answer</strong><p>${esc(t.short)} ${esc(t.intro[1] || t.intro[0])}</p></div>
     <section id="overview">${t.intro.map((p) => `<p${p === t.intro[0] ? ' class="lead-p"' : ''}>${esc(p)}</p>`).join('')}</section>
     <section id="symptoms"><h2>Symptoms</h2><ul class="checks">${t.symptoms.map((s) => `<li>${icon('checkCircle')}${esc(s)}</li>`).join('')}</ul></section>
     <section id="causes"><h2>Common causes</h2><ul>${t.causes.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></section>
@@ -471,7 +475,7 @@ for (const b of BLOG) {
     path: `/blog/${b.slug}/`, route: `blog--${b.slug}`, kind: 'post', ogType: 'article',
     title: `${b.title} | ${DOCTOR.name}`.slice(0, 120), desc: b.excerpt, keywords: b.seoKeywords,
     crumbs: [['Health Blog', '/blog/'], [b.title, null]],
-    schema: [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: b.title, description: b.excerpt, datePublished: b.date, dateModified: b.date, author: { '@id': physicianId, '@type': 'Physician', name: DOCTOR.name }, publisher: { '@id': physicianId }, mainEntityOfPage: `${SITE_URL}/blog/${b.slug}/`, keywords: b.seoKeywords.join(', '), image: `${SITE_URL}/og-image.jpg` }],
+    schema: [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: b.title, description: b.excerpt, datePublished: b.date, dateModified: b.date, wordCount: b.content.split(/\s+/).filter(Boolean).length, author: { '@id': physicianId, '@type': 'Physician', name: DOCTOR.name }, publisher: { '@id': physicianId }, mainEntityOfPage: `${SITE_URL}/blog/${b.slug}/`, keywords: b.seoKeywords.join(', '), image: `${SITE_URL}/og-image.jpg`, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.takeaways', '.phero .lead'] } }],
     body: (ctx) => `
 ${pageHero(ctx, { crumbs: [['Health Blog', '/blog/'], [b.category, null]], eyebrow: `${esc(b.category)} · ${esc(b.readTime)}`, h1: esc(b.title), lead: esc(b.excerpt) })}
 <div class="wrap byline-wrap"><div class="byline">${avatar(ctx)}<div><strong>${esc(b.author)}</strong><span>${esc(b.authorRole)}</span></div><span class="by-date">${icon('calendar')}${esc(b.publishDate)}</span><button class="share" type="button" data-share>${icon('share')}<span>Share</span></button></div></div>
@@ -557,7 +561,60 @@ ${pageHero(ctx, { crumbs: [['Contact', null]], eyebrow: 'Contact', h1: 'Contact 
     <div class="visit-info reveal"><h2>OPD address</h2><p class="addr">${icon('pin')}<span>${esc(HOSPITAL.department)}<br>${esc(HOSPITAL.name)}<br>${esc(HOSPITAL.street)}<br>${esc(HOSPITAL.area)}, Indore, ${esc(HOSPITAL.state)} ${HOSPITAL.pincode}<br><small>${esc(HOSPITAL.landmark)}</small></span></p><h3>OPD timings</h3>${hoursTable()}<p class="em-note">${icon('alert')}${esc(HOURS.emergency)}</p></div>
     <div class="reveal">${mapBlock(ctx)}</div>
   </div>
-  <div class="areas reveal"><h2>Patients visit from across Indore &amp; MP</h2><p>${['Vijay Nagar', 'Nipania', 'Scheme 54', 'Scheme 78', 'Tulsi Nagar', 'Bicholi Mardana', 'Palasia', 'Rau', 'Bhawarkua', 'Rajendra Nagar', 'Dewas', 'Ujjain', 'Mhow', 'Pithampur', 'Dhar', 'Khargone'].map((a) => `<span class="chip">${a}</span>`).join('')}</p></div>
+  <div class="areas reveal"><h2>Patients visit from across Indore &amp; MP</h2><p>${['Vijay Nagar', 'Nipania', 'Scheme 54', 'Scheme 78', 'Tulsi Nagar', 'Bicholi Mardana', 'Palasia', 'Rau', 'Bhawarkua', 'Rajendra Nagar', 'Dewas', 'Ujjain', 'Mhow', 'Pithampur', 'Dhar', 'Khargone'].map((a) => `<span class="chip">${a}</span>`).join('')}</p><div class="row-actions" style="margin-top:16px">${btn(ctx, '/ent-specialist-madhya-pradesh/', 'MP & Central India referral guide', 'btn-outline')}${btn(ctx, '/hindi-ent-guide-indore/', 'हिंदी में जानकारी देखें', 'btn-link', 'arrow')}</div></div>
+</div></section>`,
+});
+
+// REGIONAL MP + HINDI GUIDE PAGES
+add({
+  path: '/ent-specialist-madhya-pradesh/', route: 'ent-specialist-madhya-pradesh',
+  title: `ENT Surgeon in Madhya Pradesh | ${DOCTOR.name}, Indore`,
+  desc: `Patients across Ujjain, Dewas, Bhopal, Ratlam & MP visit ${DOCTOR.name} (${DOCTOR.alias}) at Kokilaben Hospital, Indore.`,
+  keywords: ['best ENT surgeon in Madhya Pradesh', 'ENT specialist Central India', 'ENT doctor Ujjain Dewas Ratlam Indore', 'Dr Govind Gourh MP referral', 'ENT surgeon near Bhopal Ujjain'],
+  crumbs: [['Madhya Pradesh ENT Care', null]],
+  schema: [speakableSchema(`${SITE_URL}/ent-specialist-madhya-pradesh/`, ['.aeo-box', '.lead'])],
+  body: (ctx) => `
+${pageHero(ctx, { crumbs: [['Madhya Pradesh ENT Care', null]], eyebrow: 'Madhya Pradesh & Central India', h1: `ENT, Head &amp; Neck Care Across Madhya Pradesh`, lead: `Why patients travel from Ujjain, Dewas, Bhopal, Ratlam, Dhar, Khargone and Khandwa to consult ${esc(DOCTOR.name)} (${esc(DOCTOR.alias)}) at Kokilaben Hospital, Indore.` })}
+<section class="sec"><div class="wrap">
+  <div class="aeo-box"><strong>Quick Summary for Outstation Families</strong><p>${esc(DOCTOR.name)} (${esc(DOCTOR.degrees)}, Ex-Senior Resident AIIMS Raipur, MPMC Reg. ${DOCTOR.regNumber}) runs Mon–Sat OPD (10 AM–5:30 PM, fee ${HOURS.fee}) at Kokilaben Dhirubhai Ambani Hospital on Eastern Ring Road, Vijay Nagar — directly accessible from the Agra–Bombay bypass without entering crowded city traffic. Same-day endoscopy and audiometry are usually completed in a single visit.</p></div>
+  <div class="sec-head reveal" style="margin-top:42px"><p class="eyebrow">Regional Coverage</p><h2>Cities &amp; regions we commonly serve</h2></div>
+  <div class="tgrid">${REGIONAL_HUBS.map((h) => `<div class="tcard reveal"><span class="tcard-cat">${esc(h.dist)}</span><h3>${esc(h.city)}</h3><p>${esc(h.focus)}</p></div>`).join('')}</div>
+</div></section>
+<section class="sec sec-tint"><div class="wrap">
+  <div class="sec-head row reveal"><div><p class="eyebrow">Outstation Surgery Planning</p><h2>Coordinated care for minimal travel</h2></div>${btn(ctx, '/book-appointment/', 'Plan an outstation OPD slot', 'btn-green', 'calendar')}</div>
+  <div class="steps4">${[
+    ['chat', 'Pre-visit WhatsApp check', `Send prior reports, audiograms or CT films to ${CONTACT.directDisplay} before travelling so tests are scheduled smoothly.`],
+    ['scope', 'Single-day OPD workup', 'Video endoscopy, ear microscopy, blood tests and CT/audiometry completed under one roof on the same day.'],
+    ['shield', 'Clear hospital estimate', 'Cashless TPA desk check and written surgery estimate shared upfront — most ear and sinus procedures need only 1 night stay.'],
+    ['heart', 'Planned follow-up', 'Clear post-op precautions and coordinated follow-up dates timed conveniently for outstation families.'],
+  ].map(([ic, t, d]) => `<div class="step4 reveal">${icon(ic)}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+</div></section>`,
+});
+
+add({
+  path: '/hindi-ent-guide-indore/', route: 'hindi-ent-guide-indore', lang: 'hi',
+  title: `कान, नाक, गला विशेषज्ञ इंदौर | डॉ. गोविंद गौर (ENT)`,
+  desc: `इंदौर के अनुभवी ENT सर्जन डॉ. गोविंद गौर (MS, DNB, Ex-AIIMS रायपुर) से कान के पर्दे, साइनस, टॉन्सिल, थायराइड व चक्कर के इलाज की पूरी जानकारी हिंदी में।`,
+  keywords: ['कान नाक गला डॉक्टर इंदौर', 'डॉ गोविंद गौर इंदौर', 'कान के पर्दे का ऑपरेशन इंदौर', 'साइनस इलाज इंदौर', 'टॉन्सिल ऑपरेशन इंदौर', 'चक्कर आना इलाज इंदौर'],
+  crumbs: [['हिंदी ENT गाइड', null]],
+  schema: [faqSchema(HINDI_FAQS), speakableSchema(`${SITE_URL}/hindi-ent-guide-indore/`, ['.aeo-box', '.lead'])],
+  body: (ctx) => `
+${pageHero(ctx, { crumbs: [['हिंदी ENT गाइड', null]], eyebrow: 'हिंदी जानकारी · कोकिलाबेन हॉस्पिटल, इंदौर', h1: `${DOCTOR.hindiName} — कान, नाक, गला व सिर-गर्दन विशेषज्ञ`, lead: 'MBBS, MS (ENT – MGM इंदौर), DNB, पूर्व सीनियर रेज़िडेंट AIIMS रायपुर · एमपी मेडिकल काउंसिल रजि. MP12507' })}
+<section class="sec" lang="hi"><div class="wrap">
+  <div class="aeo-box"><strong>त्वरित जानकारी (ओपीडी एवं अपॉइंटमेंट)</strong><p>डॉ. गोविंद गौर (Dr. Govind Gourh / Gaur) सोमवार से शुक्रवार सुबह 10:00 से शाम 5:30 बजे और शनिवार सुबह 10:00 से शाम 5:00 बजे तक कोकिलाबेन धीरूभाई अंबानी हॉस्पिटल, विजय नगर / निपानिया, इंदौर में ओपीडी देखते हैं। परामर्श शुल्क ${HOURS.fee} है। अपॉइंटमेंट के लिए ${CONTACT.directDisplay} पर कॉल या WhatsApp करें।</p></div>
+  <div class="sec-head reveal" style="margin-top:42px"><p class="eyebrow">प्रमुख उपचार</p><h2>प्रमुख कान, नाक, गला व थायराइड उपचार</h2></div>
+  <div class="tgrid">${[
+    ['कान के पर्दे का ऑपरेशन (Tympanoplasty)', 'माइक्रोस्कोप द्वारा कान के पर्दे का छेद बंद करना, कान बहना रोकना और सुनने की क्षमता सुधारना।', '/tympanoplasty-surgery-indore/'],
+    ['साइनस की दूरबीन सर्जरी (FESS)', 'बिना किसी बाहरी चीरे के नाक के रास्ते साइनस ब्लॉकेज, पॉलिप और सिरदर्द का आधुनिक इलाज।', '/fess-sinus-surgery-indore/'],
+    ['नाक की टेढ़ी हड्डी (Septoplasty)', 'नाक की बंद नली खोलने और रात में मुँह से साँस लेने व खर्राटों को कम करने की सर्जरी।', '/septoplasty-deviated-septum-indore/'],
+    ['बच्चों के टॉन्सिल व एडेनॉइड्स', 'बार-बार गला खराब होना, सोते समय खर्राटे और मुँह खोलकर साँस लेने की समस्या का कोब्लेशन तकनीक से इलाज।', '/tonsillectomy-adenoidectomy-indore/'],
+    ['थायराइड व गले की गांठ की सर्जरी', 'आवाज़ की नसों और कैल्शियम ग्रंथियों की सुरक्षा के साथ थायराइड नोड्यूल, गॉयटर व सिर-गर्दन की गांठों का इलाज।', '/thyroid-surgery-indore/'],
+    ['चक्कर (Vertigo) व सुनाई कम देना', 'BPPV चक्कर का ओपीडी में एप्ले मैन्यूवर से इलाज, अचानक कम सुनाई देना (72 घंटे के भीतर इमरजेंसी इलाज) और टिनिटस की जाँच।', '/vertigo-treatment-indore/'],
+  ].map(([h, d, p]) => `<a class="tcard reveal" href="${ctx.href(p)}"><h3>${h}</h3><p>${d}</p><span class="more">विस्तार से पढ़ें ${icon('arrow')}</span></a>`).join('')}</div>
+</div></section>
+<section class="sec sec-tint" lang="hi"><div class="wrap narrow">
+  <div class="sec-head reveal"><p class="eyebrow">अक्सर पूछे जाने वाले सवाल</p><h2>मरीज़ों के मुख्य सवाल-जवाब</h2></div>
+  ${faqList(HINDI_FAQS, true)}
 </div></section>`,
 });
 
@@ -656,6 +713,9 @@ const FONT = 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;
 function headTags(ctx, p) {
   const url = `${SITE_URL}${p.path === '/404' ? '/' : p.path}`;
   const schema = [...baseSchema(), ...(p.crumbs ? [breadcrumbSchema(p.crumbs.map(([n, pp]) => [n, pp || p.path]))] : []), ...(p.schema || [])];
+  const altUrls = p.lang === 'hi'
+    ? `<link rel="alternate" hreflang="hi-IN" href="${url}"><link rel="alternate" hreflang="en-IN" href="${SITE_URL}/"><link rel="alternate" hreflang="x-default" href="${SITE_URL}/">`
+    : `<link rel="alternate" hreflang="en-IN" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">`;
   return `<meta charset="utf-8">
 <script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -663,8 +723,9 @@ function headTags(ctx, p) {
 <meta name="description" content="${esc(p.desc)}">
 ${p.keywords?.length ? `<meta name="keywords" content="${esc(p.keywords.join(', '))}">` : ''}
 <meta name="author" content="${esc(DOCTOR.name)}">
-<meta name="robots" content="${p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
+<meta name="robots" content="${p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}">
 <link rel="canonical" href="${url}">
+${p.noindex ? '' : altUrls}
 <meta name="theme-color" content="#0B3D2E">
 <meta name="geo.region" content="IN-MP"><meta name="geo.placename" content="Indore"><meta name="geo.position" content="${HOSPITAL.geo.lat};${HOSPITAL.geo.lng}"><meta name="ICBM" content="${HOSPITAL.geo.lat}, ${HOSPITAL.geo.lng}">
 <meta property="og:type" content="${p.ogType || 'website'}"><meta property="og:site_name" content="${esc(DOCTOR.name)} – ENT Surgeon, Indore"><meta property="og:locale" content="en_IN">
@@ -680,7 +741,7 @@ ${schema.map((s) => `<script type="application/ld+json">${JSON.stringify(s).repl
 function renderPage(p) {
   const ctx = mkCtx(false);
   return `<!DOCTYPE html>
-<html lang="en-IN">
+<html lang="${p.lang === 'hi' ? 'hi-IN' : 'en-IN'}">
 <head>
 ${headTags(ctx, p)}
 <link rel="stylesheet" href="/assets/site.css?v=${VERSION}">
@@ -734,7 +795,56 @@ for (const p of pages) {
 }
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE_URL}${p.path}</loc><lastmod>${today}</lastmod><priority>${p.path === '/' ? '1.0' : p.kind === 'treatment' ? '0.9' : p.kind === 'post' ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\n# AI & Answer Engine Crawlers explicitly welcomed (GEO / AEO)\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: Applebot-Extended\nAllow: /\nUser-agent: bingbot\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n# LLM-readable practice & procedure index: ${SITE_URL}/llms.txt\n`);
+const llmsSummary = [
+  `# ${DOCTOR.name} (${DOCTOR.alias} / ${DOCTOR.hindiName}) — ENT, Head & Neck Surgeon, Indore`,
+  ``,
+  `> Official clinical website for ${DOCTOR.name} (${DOCTOR.degrees}), Consultant ENT, Head & Neck Surgeon at ${HOSPITAL.name}, Vijay Nagar / Nipania, Indore, Madhya Pradesh, India. Ex-Senior Resident at AIIMS Raipur (2016–2019). MPMC Reg. No. ${DOCTOR.regNumber}.`,
+  ``,
+  `## Practice Facts (Verified Entity Data)`,
+  `- Name: ${DOCTOR.name} (also phonetically searched as "${DOCTOR.alias}" and "${DOCTOR.hindiName}")`,
+  `- Qualifications: ${QUALIFICATIONS.map((q) => `${q.degree} (${q.place}, ${q.year})`).join('; ')}`,
+  `- Experience: ${DOCTOR.experienceYears} years clinical ENT practice (${DOCTOR.surgicalYears} years surgical ENT focus)`,
+  `- Hospital: ${HOSPITAL.department}, ${HOSPITAL.name}, ${HOSPITAL.street}, ${HOSPITAL.area}, Indore, MP ${HOSPITAL.pincode}`,
+  `- OPD Hours: Mon–Fri 10:00 AM – 5:30 PM; Sat 10:00 AM – 5:00 PM; Sun Emergency on-call`,
+  `- Consultation Fee: ${HOURS.fee}`,
+  `- Phone & WhatsApp: ${CONTACT.directDisplay} (${CONTACT.directPhone})`,
+  `- Website: ${SITE_URL}/`,
+  `- Areas Served: ${HOSPITAL.areaServed.join(', ')}`,
+  ``,
+  `## Core Pages`,
+  `- Home: ${SITE_URL}/`,
+  `- About & Credentials: ${SITE_URL}/about-dr-govind-gourh/`,
+  `- All 13 ENT Treatments Hub: ${SITE_URL}/ent-treatments/`,
+  `- Madhya Pradesh & Central India Referral Guide: ${SITE_URL}/ent-specialist-madhya-pradesh/`,
+  `- Hindi ENT Guide (हिंदी जानकारी): ${SITE_URL}/hindi-ent-guide-indore/`,
+  `- Book Appointment (WhatsApp / Desk): ${SITE_URL}/book-appointment/`,
+  `- Frequently Asked Questions: ${SITE_URL}/faq/`,
+  `- Contact & Directions: ${SITE_URL}/contact/`,
+  `- Full Markdown Context for AI Engines: ${SITE_URL}/llms-full.txt`,
+  ``,
+  `## 13 ENT Treatments & Surgical Pages`,
+  ...TREATMENTS.map((t) => `- [${t.name}](${SITE_URL}/${t.slug}/): ${t.short}`),
+  ``,
+  `## Clinical Health Blog Articles (${BLOG.length} Articles)`,
+  ...BLOG.map((b) => `- [${b.title}](${SITE_URL}/blog/${b.slug}/) (${b.date}): ${b.excerpt}`),
+  ``,
+].join('\n');
+fs.writeFileSync(path.join(DIST, 'llms.txt'), llmsSummary);
+const llmsFull = [
+  llmsSummary,
+  `## Detailed Procedure Summaries & FAQs`,
+  ...TREATMENTS.map((t) => [
+    `### ${t.h1} (${SITE_URL}/${t.slug}/)`,
+    t.intro.join('\n\n'),
+    `Quick Facts: ${t.facts.map(([k, v]) => `${k}: ${v}`).join(' | ')}`,
+    ...t.faqs.map(([q, a]) => `Q: ${q}\nA: ${a}`),
+    ``,
+  ].join('\n')),
+  `## General & Bilingual FAQs`,
+  ...[...FAQS, ...HINDI_FAQS].map((f) => `Q: ${f.q}\nA: ${f.a}`),
+].join('\n');
+fs.writeFileSync(path.join(DIST, 'llms-full.txt'), llmsFull);
 fs.writeFileSync(path.join(DIST, 'site.webmanifest'), JSON.stringify({ name: `${DOCTOR.name} – ENT Surgeon`, short_name: 'Dr. Gourh ENT', start_url: '/', display: 'standalone', background_color: '#F8F7F1', theme_color: '#0B3D2E', icons: [{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }, { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' }] }));
 fs.writeFileSync(path.join(DIST, '_headers'), `/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
 
